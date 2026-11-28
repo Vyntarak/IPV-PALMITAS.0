@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPV Digital — Control de Inventario, Producción y Ventas</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Header */
+    .header-card {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .business-input {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 340px;
+      outline: none;
+    }
+
+    .business-input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .business-input:focus {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: #fff;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .meta-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-field label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.88;
+      font-weight: 600;
+    }
+
+    .meta-field input,
+    .meta-field select {
+      background: rgba(255, 255, 255, 0.95);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      color: var(--text);
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .btn-whatsapp:hover {
+      background: #15803d;
+    }
+
+    .btn-warning {
+      background: var(--accent);
+      color: #1e293b;
+    }
+
+    .btn-warning:hover {
+      background: #d97706;
+      color: #fff;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-bg);
+    }
+
+    /* Search & Formula Pill */
+    .subbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      max-width: 340px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .formula-pill {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .formula-pill strong {
+      color: var(--primary-dark);
+    }
+
+    /* Table Card */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 11px 8px;
+      border-bottom: 2px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    thead th:first-child {
+      text-align: left;
+      padding-left: 14px;
+      position: sticky;
+      left: 0;
+      background: #f1f5f9;
+      z-index: 2;
+      min-width: 185px;
+    }
+
+    thead th:last-child {
+      text-align: center;
+      width: 44px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-light);
+      transition: background 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr.row-error {
+      background: var(--danger-bg) !important;
+    }
+
+    tbody td {
+      padding: 7px 6px;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    tbody td:first-child {
+      text-align: left;
+      padding-left: 12px;
+      position: sticky;
+      left: 0;
+      background: inherit;
+      z-index: 1;
+    }
+
+    tbody tr:not(.row-error) td:first-child {
+      background: #fff;
+    }
+
+    tbody tr:not(.row-error):hover td:first-child {
+      background: #f8fafc;
+    }
+
+    .cell-input {
+      width: 100%;
+      padding: 7px 8px;
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      outline: none;
+    }
+
+    .cell-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
+    }
+
+    .cell-input.name-input {
+      font-weight: 600;
+      min-width: 160px;
+    }
+
+    .cell-input.num-input {
+      text-align: right;
+      width: 78px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cell-input.price-input {
+      text-align: right;
+      width: 92px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calc-cell {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding-right: 10px;
+      white-space: nowrap;
+    }
+
+    .calc-venta {
+      color: var(--primary-dark);
+    }
+
+    .calc-importe {
+      color: #0f172a;
+      font-size: 0.96rem;
+    }
+
+    .row-error .calc-venta {
+      color: var(--danger);
+    }
+
+    .error-badge {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--danger);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .btn-del-row {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-del-row:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    tfoot td {
+      background: #f8fafc;
+      font-weight: 800;
+      padding: 12px 8px;
+      border-top: 2px solid var(--border);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+    }
+
+    tfoot td:first-child {
+      text-align: left;
+      padding-left: 14px;
+      position: sticky;
+      left: 0;
+      background: #f8fafc;
+      z-index: 2;
+    }
+
+    /* Bottom Grid: Cash Reconciliation & Notes */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-light);
+      padding: 16px 18px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cash-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border-light);
+      gap: 12px;
+    }
+
+    .cash-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .cash-label {
+      font-size: 0.9rem;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .cash-sub {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .cash-value {
+      font-weight: 800;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cash-input {
+      width: 135px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .cash-input:focus {
+      border-color: var(--primary);
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .status-ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #86efac;
+    }
+
+    .status-over {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid #fcd34d;
+    }
+
+    .status-short {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
+    .notes-area {
+      width: 100%;
+      min-height: 115px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .notes-area:focus {
+      border-color: var(--primary);
+    }
+
+    .saved-indicator {
+      font-size: 0.78rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* History Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-meta {
+      font-size: 0.88rem;
+    }
+
+    .history-meta strong {
+      display: block;
+      font-size: 0.96rem;
+      color: #0f172a;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .toolbar, .subbar, .btn-del-row, .no-print {
+        display: none !important;
+      }
+      .header-card {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #000;
+        box-shadow: none;
+      }
+      .business-input, .meta-field input, .meta-field select {
+        color: #000 !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .card, .panel {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+      .cell-input, .cash-input {
+        border: none !important;
+        padding: 2px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header-card">
+      <div class="header-top">
+        <div class="brand-title">
+          <span class="brand-badge">IPV Digital</span>
+          <input id="businessName" class="business-input" type="text" placeholder="Nombre del Negocio" value="Las Palmitas" oninput="saveState()" />
+        </div>
+        <span id="saveStatus" class="saved-indicator" style="color: #ccfbf1;">● Guardado automático activo</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-field">
+          <label for="ipvDate">Fecha</label>
+          <input id="ipvDate" type="date" onchange="saveState()" />
+        </div>
+        <div class="meta-field">
+          <label for="ipvShift">Turno</label>
+          <select id="ipvShift" onchange="saveState()">
+            <option value="Día completo">Día completo</option>
+            <option value="Mañana">Mañana</option>
+            <option value="Tarde / Noche">Tarde / Noche</option>
+          </select>
+        </div>
+        <div class="meta-field">
+          <label for="ipvManager">Responsable / Dependiente</label>
+          <input id="ipvManager" type="text" placeholder="Nombre del encargado" oninput="saveState()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="btn btn-primary" onclick="addRow()">+ Agregar producto</button>
+        <button class="btn btn-warning" onclick="closeShift()">↻ Cerrar turno (Final → Inicio)</button>
+        <button class="btn btn-secondary" onclick="openHistory()">📋 Historial</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn btn-whatsapp" onclick="copyWhatsApp()">📲 Copiar para WhatsApp</button>
+        <button class="btn btn-secondary" onclick="exportCSV()">📥 Excel (CSV)</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimir</button>
+      </div>
+    </div>
+
+    <!-- Search & Formula Info -->
+    <div class="subbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="Filtrar producto..." oninput="renderTable()" />
+      </div>
+      <div class="formula-pill">
+        Fórmula: <strong>Inicio + Entrada − Descuento − Final = Venta</strong> &nbsp;|&nbsp; <strong>Venta × Precio = Importe</strong>
+      </div>
+    </div>
+
+    <!-- Main IPV Table -->
+    <div class="card">
+      <div class="table-wrapper">
+        <table id="ipvTable">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Inicio</th>
+              <th>Entrada</th>
+              <th>Descuento</th>
+              <th>Final</th>
+              <th>Venta</th>
+              <th>Precio (CUP)</th>
+              <th>Importe (CUP)</th>
+              <th class="no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="ipvBody"></tbody>
+          <tfoot>
+            <tr>
+              <td>TOTAL GENERAL (<span id="totalItemsCount">0</span> productos)</td>
+              <td id="sumInicio">0</td>
+              <td id="sumEntrada">0</td>
+              <td id="sumDescuento">0</td>
+              <td id="sumFinal">0</td>
+              <td id="sumVenta">0</td>
+              <td>—</td>
+              <td id="sumImporte" style="color: var(--primary-dark); font-size: 1.05rem;">$0.00</td>
+              <td class="no-print"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bottom Panels: Cash Reconciliation & Observations -->
+    <div class="bottom-grid">
+      <div class="panel">
+        <h2 class="panel-title">
+          <span>💰 Arqueo y Cuadre de Caja</span>
+          <span style="font-size: 0.78rem; color: var(--muted); font-weight: 600;">CUP</span>
+        </h2>
+
+        <div class="cash-row">
+          <div class="cash-label">
+            Total Ventas según IPV
+            <span class="cash-sub">Suma automática de importes vendidos</span>
+          </div>
+          <div class="cash-value" id="cashExpected">$0.00</div>
+        </div>
+
+        <div class="cash-row">
+          <div class="cash-label">
+            Efectivo en Caja
+            <span class="cash-sub">Billetes y monedas contados</span>
+          </div>
+          <input id="cashEfectivo" class="cash-input" type="number" step="any" min="0" placeholder="0.00" oninput="updateCash()" />
+        </div>
+
+        <div class="cash-row">
+          <div class="cash-label">
+            Transferencias (Transfermóvil / EnZona)
+            <span class="cash-sub">Pagos digitales recibidos</span>
+          </div>
+          <input id="cashTransfer" class="cash-input" type="number" step="any" min="0" placeholder="0.00" oninput="updateCash()" />
+        </div>
+
+        <div class="cash-row">
+          <div class="cash-label">
+            Gastos / Pagos autorizados
+            <span class="cash-sub">Compras menores o vales de caja</span>
+          </div>
+          <input id="cashGastos" class="cash-input" type="number" step="any" min="0" placeholder="0.00" oninput="updateCash()" />
+        </div>
+
+        <div class="cash-row" style="border-top: 1px solid var(--border); margin-top: 4px; padding-top: 10px;">
+          <div class="cash-label">Total Justificado (Efectivo + Transf. + Gastos)</div>
+          <div class="cash-value" id="cashAccounted">$0.00</div>
+        </div>
+
+        <div id="cashStatusBox" class="status-box status-ok">
+          <span id="cashStatusLabel">✔ Caja Cuadrada</span>
+          <span id="cashDiffValue">$0.00</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">📝 Observaciones del Turno</h2>
+        <textarea id="ipvNotes" class="notes-area" placeholder="Anota aquí mermas, cortesías, detalles de los descuentos, incidencias o entregas de mercancía..." oninput="saveState()"></textarea>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;" class="no-print">
+          <button class="btn btn-danger-outline" onclick="resetDemo()">Restaurar ejemplo</button>
+          <button class="btn btn-danger-outline" onclick="clearValues()">Poner cantidades en 0</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="modal-backdrop" onclick="if(event.target===this) closeHistory()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📋 Historial de Turnos Cerrados</h3>
+        <button class="btn btn-secondary" style="padding: 5px 10px;" onclick="closeHistory()">✕</button>
+      </div>
+      <div class="modal-body" id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ipv_digital_state_v3';
+    const HISTORY_KEY = 'ipv_digital_history_v3';
+
+    const DEFAULT_ITEMS = [
+      { id: 1, name: 'Cerveza Cristal (lata)', inicio: 48, entrada: 24, descuento: 2, final: 18, price: 320 },
+      { id: 2, name: 'Cerveza Bucanero (lata)', inicio: 36, entrada: 24, descuento: 0, final: 14, price: 330 },
+      { id: 3, name: 'Refresco Cola (lata)', inicio: 40, entrada: 0, descuento: 1, final: 15, price: 240 },
+      { id: 4, name: 'Agua Natural 500ml', inicio: 30, entrada: 24, descuento: 0, final: 22, price: 150 },
+      { id: 5, name: 'Bistec Uruguayo', inicio: 12, entrada: 10, descuento: 1, final: 4, price: 1850 },
+      { id: 6, name: 'Pollo Asado (ración)', inicio: 15, entrada: 15, descuento: 0, final: 5, price: 1200 },
+      { id: 7, name: 'Arroz Moro (ración)', inicio: 20, entrada: 20, descuento: 2, final: 6, price: 350 },
+      { id: 8, name: 'Papas Fritas (ración)', inicio: 25, entrada: 10, descuento: 0, final: 8, price: 450 }
+    ];
+
+    let state = {
+      businessName: 'Las Palmitas',
+      date: new Date().toISOString().split('T')[0],
+      shift: 'Día completo',
+      manager: '',
+      notes: '',
+      cashEfectivo: '',
+      cashTransfer: '',
+      cashGastos: '',
+      items: JSON.parse(JSON.stringify(DEFAULT_ITEMS))
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatMoney(num) {
+      return '$' + Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatQty(num) {
+      const n = Number(num || 0);
+      return Number.isInteger(n) ? n.toString() : n.toFixed(2);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+          state.items = Array.isArray(parsed.items)
+            ? parsed.items.map((it, idx) => ({
+                id: it.id ?? Date.now() + idx,
+                name: it.name ?? '',
+                inicio: it.inicio ?? 0,
+                entrada: it.entrada ?? 0,
+                descuento: it.descuento ?? 0,
+                final: it.final ?? 0,
+                price: it.price ?? 0
+              }))
+            : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        }
+      } catch (e) {
+        console.error('Error cargando estado:', e);
+      }
+
+      document.getElementById('businessName').value = state.businessName || '';
+      document.getElementById('ipvDate').value = state.date || new Date().toISOString().split('T')[0];
+      document.getElementById('ipvShift').value = state.shift || 'Día completo';
+      document.getElementById('ipvManager').value = state.manager || '';
+      document.getElementById('ipvNotes').value = state.notes || '';
+      document.getElementById('cashEfectivo').value = state.cashEfectivo !== '' ? state.cashEfectivo : '';
+      document.getElementById('cashTransfer').value = state.cashTransfer !== '' ? state.cashTransfer : '';
+      document.getElementById('cashGastos').value = state.cashGastos !== '' ? state.cashGastos : '';
+    }
+
+    function saveState() {
+      state.businessName = document.getElementById('businessName').value;
+      state.date = document.getElementById('ipvDate').value;
+      state.shift = document.getElementById('ipvShift').value;
+      state.manager = document.getElementById('ipvManager').value;
+      state.notes = document.getElementById('ipvNotes').value;
+      state.cashEfectivo = document.getElementById('cashEfectivo').value;
+      state.cashTransfer = document.getElementById('cashTransfer').value;
+      state.cashGastos = document.getElementById('cashGastos').value;
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const statusEl = document.getElementById('saveStatus');
+        statusEl.textContent = '● Guardado ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        console.error('Error guardando estado:', e);
+        showToast('⚠ No se pudo guardar en localStorage');
+      }
+    }
+
+    function calcItem(item) {
+      const inicio = parseFloat(item.inicio) || 0;
+      const entrada = parseFloat(item.entrada) || 0;
+      const descuento = parseFloat(item.descuento) || 0;
+      const final = parseFloat(item.final) || 0;
+      const price = parseFloat(item.price) || 0;
+      const venta = inicio + entrada - descuento - final;
+      const importe = venta * price;
+      const hasError = venta < 0;
+      return { inicio, entrada, descuento, final, price, venta, importe, hasError };
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('ipvBody');
+      const filter = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      tbody.innerHTML = '';
+
+      state.items.forEach((item) => {
+        if (filter && !(item.name || '').toLowerCase().includes(filter)) return;
+
+        const c = calcItem(item);
+        const tr = document.createElement('tr');
+        tr.dataset.id = item.id;
+        if (c.hasError) tr.classList.add('row-error');
+
+        tr.innerHTML = `
+          <td>
+            <input class="cell-input name-input" type="text" value="${escapeHtml(item.name)}" placeholder="Nombre del producto"
+              oninput="updateItem(${item.id}, 'name', this.value)" />
+            ${c.hasError ? '<span class="error-badge">⚠ Descuento + Final supera Inicio + Entrada</span>' : ''}
+          </td>
+          <td>
+            <input class="cell-input num-input" type="number" step="any" min="0" value="${escapeHtml(item.inicio)}"
+              onfocus="this.select()" oninput="updateItem(${item.id}, 'inicio', this.value)" />
+          </td>
+          <td>
+            <input class="cell-input num-input" type="number" step="any" min="0" value="${escapeHtml(item.entrada)}"
+              onfocus="this.select()" oninput="updateItem(${item.id}, 'entrada', this.value)" />
+          </td>
+          <td>
+            <input class="cell-input num-input" type="number" step="any" min="0" value="${escapeHtml(item.descuento)}"
+              onfocus="this.select()" oninput="updateItem(${item.id}, 'descuento', this.value)" />
+          </td>
+          <td>
+            <input class="cell-input num-input" type="number" step="any" min="0" value="${escapeHtml(item.final)}"
+              onfocus="this.select()" oninput="updateItem(${item.id}, 'final', this.value)" />
+          </td>
+          <td class="calc-cell calc-venta" data-col="venta">${formatQty(c.venta)}</td>
+          <td>
+            <input class="cell-input price-input" type="number" step="any" min="0" value="${escapeHtml(item.price)}"
+              onfocus="this.select()" oninput="updateItem(${item.id}, 'price', this.value)" />
+          </td>
+          <td class="calc-cell calc-importe" data-col="importe">${formatMoney(c.importe)}</td>
+          <td class="no-print">
+            <button class="btn-del-row" title="Eliminar fila" onclick="deleteRow(${item.id})">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      recalculateTotals();
+    }
+
+    function updateItem(id, field, value) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+
+      if (field === 'name') {
+        item.name = value;
+      } else {
+        item[field] = value === '' ? '' : parseFloat(value);
+      }
+
+      const tr = document.querySelector(`tr[data-id="${id}"]`);
+      if (tr) {
+        const c = calcItem(item);
+        tr.querySelector('[data-col="venta"]').textContent = formatQty(c.venta);
+        tr.querySelector('[data-col="importe"]').textContent = formatMoney(c.importe);
+
+        const firstTd = tr.querySelector('td:first-child');
+        const existingBadge = firstTd.querySelector('.error-badge');
+        if (c.hasError) {
+          tr.classList.add('row-error');
+          if (!existingBadge) {
+            const badge = document.createElement('span');
+            badge.className = 'error-badge';
+            badge.textContent = '⚠ Descuento + Final supera Inicio + Entrada';
+            firstTd.appendChild(badge);
+          }
+        } else {
+          tr.classList.remove('row-error');
+          if (existingBadge) existingBadge.remove();
+        }
+      }
+
+      recalculateTotals();
+      saveState();
+    }
+
+    function addRow() {
+      const nextId = state.items.reduce((max, it) => Math.max(max, Number(it.id) || 0), 0) + 1;
+      state.items.push({
+        id: nextId,
+        name: '',
+        inicio: 0,
+        entrada: 0,
+        descuento: 0,
+        final: 0,
+        price: 0
+      });
+      renderTable();
+      saveState();
+      const lastInput = document.querySelector(`tr[data-id="${nextId}"] .name-input`);
+      if (lastInput) lastInput.focus();
+      showToast('Producto agregado');
+    }
+
+    function deleteRow(id) {
+      state.items = state.items.filter(i => i.id !== id);
+      renderTable();
+      saveState();
+      showToast('Fila eliminada');
+    }
+
+    function recalculateTotals() {
+      let sumInicio = 0, sumEntrada = 0, sumDescuento = 0, sumFinal = 0, sumVenta = 0, sumImporte = 0;
+
+      state.items.forEach(item => {
+        const c = calcItem(item);
+        sumInicio += c.inicio;
+        sumEntrada += c.entrada;
+        sumDescuento += c.descuento;
+        sumFinal += c.final;
+        sumVenta += c.venta;
+        sumImporte += c.importe;
+      });
+
+      document.getElementById('totalItemsCount').textContent = state.items.length;
+      document.getElementById('sumInicio').textContent = formatQty(sumInicio);
+      document.getElementById('sumEntrada').textContent = formatQty(sumEntrada);
+      document.getElementById('sumDescuento').textContent = formatQty(sumDescuento);
+      document.getElementById('sumFinal').textContent = formatQty(sumFinal);
+      document.getElementById('sumVenta').textContent = formatQty(sumVenta);
+      document.getElementById('sumImporte').textContent = formatMoney(sumImporte);
+
+      window._totalSalesCUP = sumImporte;
+      updateCash(false);
+    }
+
+    function updateCash(shouldSave = true) {
+      const expected = Number(window._totalSalesCUP || 0);
+      const efectivo = parseFloat(document.getElementById('cashEfectivo').value) || 0;
+      const transfer = parseFloat(document.getElementById('cashTransfer').value) || 0;
+      const gastos = parseFloat(document.getElementById('cashGastos').value) || 0;
+
+      const accounted = efectivo + transfer + gastos;
+      const diff = accounted - expected;
+
+      document.getElementById('cashExpected').textContent = formatMoney(expected);
+      document.getElementById('cashAccounted').textContent = formatMoney(accounted);
+
+      const box = document.getElementById('cashStatusBox');
+      const label = document.getElementById('cashStatusLabel');
+      const diffEl = document.getElementById('cashDiffValue');
+
+      box.classList.remove('status-ok', 'status-over', 'status-short');
+
+      if (Math.abs(diff) < 0.01) {
+        box.classList.add('status-ok');
+        label.textContent = '✔ Caja Cuadrada';
+        diffEl.textContent = formatMoney(0);
+      } else if (diff > 0) {
+        box.classList.add('status-over');
+        label.textContent = '▲ Sobrante en Caja';
+        diffEl.textContent = '+' + formatMoney(diff);
+      } else {
+        box.classList.add('status-short');
+        label.textContent = '▼ Faltante en Caja';
+        diffEl.textContent = '-' + formatMoney(Math.abs(diff));
+      }
+
+      if (shouldSave) saveState();
+    }
+
+    function getHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory(list) {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      } catch (e) {
+        showToast('⚠ No se pudo guardar en historial');
+      }
+    }
+
+    function closeShift() {
+      const hasNegative = state.items.some(it => calcItem(it).hasError);
+      if (hasNegative) {
+        const ok = confirm('Hay productos con venta negativa (Descuento + Final supera Inicio + Entrada). ¿Deseas cerrar el turno de todas formas?');
+        if (!ok) return;
+      } else {
+        const ok = confirm('¿Cerrar turno y guardar en el historial? El inventario Final pasará a ser el nuevo Inicio.');
+        if (!ok) return;
+      }
+
+      saveState();
+      const history = getHistory();
+      const snapshot = JSON.parse(JSON.stringify(state));
+      snapshot.closedAt = new Date().toISOString();
+      snapshot.totalSalesCUP = Number(window._totalSalesCUP || 0);
+      history.unshift(snapshot);
+      saveHistory(history.slice(0, 60));
+
+      state.items = state.items.map(it => ({
+        ...it,
+        inicio: parseFloat(it.final) || 0,
+        entrada: 0,
+        descuento: 0,
+        final: parseFloat(it.final) || 0
+      }));
+      state.cashEfectivo = '';
+      state.cashTransfer = '';
+      state.cashGastos = '';
+      state.notes = '';
+
+      document.getElementById('cashEfectivo').value = '';
+      document.getElementById('cashTransfer').value = '';
+      document.getElementById('cashGastos').value = '';
+      document.getElementById('ipvNotes').value = '';
+
+      renderTable();
+      saveState();
+      showToast('Turno cerrado y guardado en historial');
+    }
+
+    function openHistory() {
+      const list = getHistory();
+      const container = document.getElementById('historyList');
+      if (!list.length) {
+        container.innerHTML = '<p style="color: var(--muted); text-align: center; padding: 20px;">Aún no hay turnos cerrados guardados.</p>';
+      } else {
+        container.innerHTML = list.map((entry, idx) => `
+          <div class="history-item">
+            <div class="history-meta">
+              <strong>${escapeHtml(entry.businessName || 'Negocio')} — ${escapeHtml(entry.date || '')} (${escapeHtml(entry.shift || '')})</strong>
+              <span>Encargado: ${escapeHtml(entry.manager || 'No especificado')} · Venta: <b>${formatMoney(entry.totalSalesCUP)}</b></span>
+            </div>
+            <div class="history-actions">
+              <button class="btn btn-secondary" style="padding: 6px 10px;" onclick="loadHistoryItem(${idx})">Cargar</button>
+              <button class="btn btn-danger-outline" style="padding: 6px 10px;" onclick="deleteHistoryItem(${idx})">Borrar</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('historyModal').classList.add('open');
+    }
+
+    function closeHistory() {
+      document.getElementById('historyModal').classList.remove('open');
+    }
+
+    function loadHistoryItem(idx) {
+      const list = getHistory();
+      const item = list[idx];
+      if (!item) return;
+      if (!confirm('¿Cargar este turno guardado en la pantalla actual?')) return;
+
+      const { closedAt, totalSalesCUP, ...rest } = item;
+      state = {
+        ...state,
+        ...rest,
+        items: Array.isArray(rest.items) ? JSON.parse(JSON.stringify(rest.items)) : []
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      loadState();
+      renderTable();
+      closeHistory();
+      showToast('Turno cargado desde el historial');
+    }
+
+    function deleteHistoryItem(idx) {
+      const list = getHistory();
+      list.splice(idx, 1);
+      saveHistory(list);
+      openHistory();
+      showToast('Registro eliminado');
+    }
+
+    function copyWhatsApp() {
+      const lines = [];
+      lines.push(`*IPV DIGITAL — ${state.businessName || 'Negocio'}*`);
+      lines.push(`📅 Fecha: ${state.date || '-'} | 🕒 Turno: ${state.shift || '-'}`);
+      if (state.manager) lines.push(`👤 Responsable: ${state.manager}`);
+      lines.push('');
+
+      state.items.forEach(item => {
+        const c = calcItem(item);
+        if (c.venta !== 0 || c.entrada !== 0 || c.descuento !== 0) {
+          lines.push(`• *${item.name || 'Sin nombre'}*: Vendido ${formatQty(c.venta)} × ${formatMoney(c.price)} = *${formatMoney(c.importe)}* (Fin: ${formatQty(c.final)})`);
+        }
+      });
+
+      const totalImporte = Number(window._totalSalesCUP || 0);
+      const efectivo = parseFloat(document.getElementById('cashEfectivo').value) || 0;
+      const transfer = parseFloat(document.getElementById('cashTransfer').value) || 0;
+      const gastos = parseFloat(document.getElementById('cashGastos').value) || 0;
+      const accounted = efectivo + transfer + gastos;
+      const diff = accounted - totalImporte;
+
+      lines.push('');
+      lines.push(`💵 *Total Ventas IPV:* ${formatMoney(totalImporte)}`);
+      lines.push(`🏦 Efectivo: ${formatMoney(efectivo)} | Transf.: ${formatMoney(transfer)} | Gastos: ${formatMoney(gastos)}`);
+      lines.push(`📊 Diferencia de caja: ${diff >= 0 ? '+' : '-'}${formatMoney(Math.abs(diff))}`);
+      if (state.notes && state.notes.trim()) {
+        lines.push(`📝 Notas: ${state.notes.trim()}`);
+      }
+
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Resumen copiado para WhatsApp'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Resumen copiado para WhatsApp');
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportCSV() {
+      const headers = ['Producto', 'Inicio', 'Entrada', 'Descuento', 'Final', 'Venta', 'Precio (CUP)', 'Importe (CUP)'];
+      const rows = [headers];
+
+      state.items.forEach(item => {
+        const c = calcItem(item);
+        rows.push([
+          item.name || '',
+          c.inicio,
+          c.entrada,
+          c.descuento,
+          c.final,
+          c.venta,
+          c.price,
+          c.importe.toFixed(2)
+        ]);
+      });
+
+      const csvContent = rows
+        .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `IPV_${(state.businessName || 'negocio').replace(/\s+/g, '_')}_${state.date || 'hoy'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Archivo CSV descargado');
+    }
+
+    function resetDemo() {
+      if (!confirm('¿Restaurar los productos y cantidades de ejemplo?')) return;
+      state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      state.cashEfectivo = '';
+      state.cashTransfer = '';
+      state.cashGastos = '';
+      state.notes = '';
+      document.getElementById('cashEfectivo').value = '';
+      document.getElementById('cashTransfer').value = '';
+      document.getElementById('cashGastos').value = '';
+      document.getElementById('ipvNotes').value = '';
+      renderTable();
+      saveState();
+      showToast('Ejemplo restaurado');
+    }
+
+    function clearValues() {
+      if (!confirm('¿Poner Inicio, Entrada, Descuento y Final en 0 en todos los productos?')) return;
+      state.items = state.items.map(it => ({
+        ...it,
+        inicio: 0,
+        entrada: 0,
+        descuento: 0,
+        final: 0
+      }));
+      renderTable();
+      saveState();
+      showToast('Cantidades puestas en 0');
+    }
+
+    loadState();
+    renderTable();
+  </script>
+</body>
+</html>
