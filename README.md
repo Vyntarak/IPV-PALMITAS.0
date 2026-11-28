@@ -1,22 +1,18 @@
 # IPV-PALMITAS.0
 
-## Activar instalación como app PWA
+## Instalación como app PWA en Cloudflare Pages
 
-La aplicación puede instalarse desde el navegador y ofrece una opción básica de uso sin conexión. Para activar el botón flotante **Instalar app** en `index.html`:
+La aplicación incluye un botón **Instalar app**, un icono, un manifiesto y soporte básico sin conexión. La integración se añade automáticamente a la página mediante `functions/_middleware.js`, así que no hace falta editar `index.html`.
 
-1. Dentro de `<head>`, añade:
+Para desplegarla en Cloudflare Pages desde este repositorio:
 
-   ```html
-   <link rel="manifest" href="./manifest.webmanifest">
-   <meta name="theme-color" content="#0f766e">
-   ```
+1. Conecta el repositorio `Vyntarak/IPV-PALMITAS.0` a Cloudflare Pages.
+2. Como es una página HTML estática, deja vacío el comando de compilación y configura el directorio de salida como `/` (la raíz del repositorio).
+3. Despliega el sitio con HTTPS. Pages ejecutará el middleware para insertar el manifiesto y el botón; `_routes.json` limita su ejecución a la página principal.
 
-2. Antes de `</body>`, añade:
+Cuando esté publicado, abre la URL HTTPS:
+- **Android / Chrome:** pulsa **Instalar app**. Si no aparece el cuadro de instalación, usa el menú del navegador y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
+- **iPhone / iPad:** en Safari, pulsa **Compartir** → **Añadir a pantalla de inicio**.
+- **Escritorio:** usa el icono de instalación de la barra de direcciones o el menú del navegador.
 
-   ```html
-   <script src="./pwa-install.js"></script>
-   ```
-
-3. Publica el sitio mediante HTTPS (por ejemplo, GitHub Pages). El botón llama al diálogo de instalación del navegador cuando está disponible; si el navegador no ofrece ese diálogo, muestra instrucciones para instalar desde su menú.
-
-El icono de la aplicación está en `icon.svg`. El manifiesto y el service worker deben servirse desde el mismo origen que la página.
+La instalación depende de las opciones que ofrezca cada navegador. El botón muestra instrucciones alternativas cuando el navegador no permite abrir directamente el diálogo de instalación. El service worker ofrece una copia básica de la aplicación para uso sin conexión.
